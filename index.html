@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08121b">
+  <title>VIRUS CONTROL · Epidemie-Simulation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="VIRUS CONTROL Start"><span class="brand-mark">V</span><span><b>VIRUS CONTROL</b><small>UNTERRICHTSMODELL</small></span></a>
+    <div class="top-meta"><span class="live-dot"></span> LOKAL · OFFLINE</div>
+  </header>
+  <main>
+    <section class="setup-grid" aria-label="Modelleinstellungen und Impfung">
+      <section class="setup-panel panel">
+        <h2>Modell Einstellungen</h2>
+        <div class="settings-grid">
+          <div class="setting"><label class="field-label" for="pathogen">Erreger auswählen</label><select id="pathogen"><option value="measles">Masern</option><option value="influenza">Influenza</option><option value="covid">SARS-CoV-2</option><option value="pertussis">Keuchhusten</option></select></div>
+          <div class="setting"><div class="field-row"><label class="field-label" for="population">Bevölkerungszahl</label><output id="populationOut">1’500</output></div><input id="population" type="range" min="500" max="5000" step="100" value="1500"><div class="range-ends"><span>500</span><span>5’000</span></div></div>
+          <div class="setting"><div class="field-row"><label class="field-label" for="initial">Anfänglich infizierte Personen</label><output id="initialOut">8</output></div><input id="initial" type="range" min="1" max="100" value="8"></div>
+          <div class="setting"><div class="field-row"><label class="field-label" for="mobility">Mobilität</label><output id="mobilityOut">Mittel</output></div><input id="mobility" type="range" min="1" max="10" value="5"><div class="range-ends"><span>Niedrig</span><span>Hoch</span></div></div>
+        </div>
+        <p id="profileNote" class="profile-note">Die Profilwerte sind didaktische Vereinfachungen.</p>
+        <div id="variantControl" class="variant-control hidden" aria-live="polite">
+          <div class="variant-actions"><button id="variantBtn" class="button button-outline" type="button">Neuen Stamm einführen</button><label id="escapeLabel" for="escapeLevel">Immunflucht</label><select id="escapeLevel"><option value="0.25">Gering</option><option value="0.50" selected>Mittel</option><option value="0.75">Stark</option></select></div>
+          <small id="variantStatus">Variante noch nicht eingeführt.</small>
+        </div>
+      </section>
+      <section class="vaccine-panel panel">
+        <h2>Impfung</h2>
+        <div class="vaccine-setup">
+          <div class="setting"><div class="field-row"><label class="field-label" for="vaxCoverage">Impfquote vor Simulationsstart</label><output id="vaxCoverageOut">0 %</output></div><input id="vaxCoverage" type="range" min="0" max="100" value="0"></div>
+          <div class="setting"><div class="field-row"><label class="field-label" for="vaxInf">Wirksamkeit gegen Infektion</label><output id="vaxInfOut">70 %</output></div><input id="vaxInf" type="range" min="0" max="100" value="70"></div>
+          <div class="setting"><div class="field-row"><label class="field-label" for="vaxSevere">Wirksamkeit gegen schwere Erkrankung</label><output id="vaxSevereOut">90 %</output></div><input id="vaxSevere" type="range" min="0" max="100" value="90"></div>
+          <div class="setting"><div class="field-row"><label class="field-label" for="vaxDelay">Verzögerung bis zum Impfschutz</label><output id="vaxDelayOut">10 Tage</output></div><input id="vaxDelay" type="range" min="0" max="30" value="10"></div>
+        </div>
+        <div class="campaign"><div class="campaign-title">Impfkampagne im laufenden Ausbruch</div><div class="campaign-controls"><label class="field-label" for="dailyVaccines">Personen pro Tag</label><input id="dailyVaccines" type="number" min="1" max="5000" value="50"><button id="campaignBtn" class="button button-campaign">Impfkampagne starten</button></div><div class="campaign-stats"><span>Bereits geimpft<strong id="campaignCount">0</strong></span><span>Bevölkerungsanteil<strong id="campaignShare">0 %</strong></span><span>Aktuell pro Tag<strong id="campaignRate">0</strong></span></div><p id="campaignStatus">Der Impfschutz baut sich verzögert auf.</p></div>
+      </section>
+    </section>
+    <section class="simulation-section panel">
+      <div class="simulation-heading"><h2>Simulation</h2><div class="day-card"><span>TAG</span><strong id="dayValue">0</strong></div></div>
+      <div class="population-head"><span class="population-count" id="populationCount">1’500 PERSONEN</span>
+        <div class="sim-actions"><button id="startBtn" class="button button-primary"><span>▶</span> Simulation starten</button><button id="pauseBtn" class="button button-outline" disabled>Ⅱ Pause</button><button id="restartBtn" class="button button-restart">↻ Neustart</button><button id="resetAllBtn" class="button button-reset">Alle Werte zurücksetzen</button><div class="speed-control" aria-label="Simulationsgeschwindigkeit"><button data-speed="1" class="speed selected">1×</button><button data-speed="3" class="speed">3×</button><button data-speed="10" class="speed">10×</button></div></div>
+      </div>
+      <div class="canvas-wrap"><canvas id="populationCanvas" aria-label="Bevölkerungssimulation mit fünf Personenkategorien"></canvas><div class="canvas-overlay"><span class="live-dot"></span><span id="runStatus">BEREIT ZUM START</span></div><div class="canvas-corner">Jeder Punkt = 1 Person</div></div>
+      <div class="legend"><span><i class="dot susceptible"></i>Ungeimpft, gesund</span><span><i class="dot vaccinated-healthy"></i>Geimpft, gesund</span><span><i class="dot infected"></i>Infiziert</span><span><i class="dot recovered"></i>Genesen</span><span><i class="legend-mark severe-mark"></i>Schwerer Verlauf</span></div>
+      <section class="metrics-grid" aria-label="Aktuelle Kennzahlen">
+        <article class="metric panel metric-highlight"><div class="metric-label">Infiziert</div><strong id="mActive">0</strong><small>Inkubation + ansteckend (E + I)</small></article>
+        <article class="metric panel"><div class="metric-label">Ansteckend</div><strong id="mContagious">0</strong><small>Kann andere anstecken</small></article>
+        <article class="metric panel"><div class="metric-label">Erholung</div><strong id="mRecovered">0</strong><small>R-Phase · nicht ansteckend</small></article>
+        <article class="metric panel"><div class="metric-label">Geimpft</div><strong id="mVaccinated">0</strong><small>Impfquote und Kampagne</small></article>
+        <article class="metric panel"><div class="metric-label">Infektionen gesamt</div><strong id="mTotal">0</strong><small>Im gesamten Verlauf</small></article>
+        <article class="metric panel severe-metric"><div class="metric-label">Schwerer Verlauf</div><strong id="mSevere">0</strong><small>Teil der Infizierten</small></article>
+        <article class="metric panel severe-total-metric"><div class="metric-label">Schwere Erkrankungen gesamt</div><strong id="mSevereTotal">0</strong><small>Personen im bisherigen Verlauf</small></article>
+      </section>
+    </section>
+    <section class="chart-panel panel">
+      <h2>Epidemieverlauf</h2>
+      <div class="chart-head"><div class="chart-legend"><span><i class="chart-key key-new"></i>Neue Infektionen</span><span><i class="chart-key key-active"></i>Infiziert (E + I)</span></div></div>
+      <canvas id="chartCanvas" aria-label="Epidemieverlauf mit y-Achse in Personen und x-Achse in Tagen"></canvas>
+      <div class="chart-head severe-chart-head"><div class="chart-legend"><span><i class="chart-key key-severe-now"></i>Aktuell schwer erkrankt</span><span><i class="chart-key key-severe-total"></i>Kumuliert schwer erkrankt</span></div></div>
+      <canvas id="severeChartCanvas" aria-label="Aktuelle und kumulierte schwere Erkrankungen, Personen je Tag"></canvas>
+      <div class="chart-footer"><span>TAG 0</span><span id="chartEnd">TAG 0</span></div>
+    </section>
+    <p class="model-disclaimer">Alle Erregerwerte sind didaktische Vereinfachungen. Diese Simulation ist keine medizinische Prognose.</p>
+    <section id="summary" class="summary-panel panel hidden"><p class="summary-heading">Zusammenfassung</p><div id="summaryStats" class="summary-stats"></div><p class="summary-note">Das Modell vereinfacht viele biologische und gesellschaftliche Faktoren.</p></section>
+    <footer>VIRUS CONTROL <span>·</span> Läuft vollständig lokal in deinem Browser</footer>
+  </main>
+  <script src="js/profiles.js"></script>
+  <script src="js/simulation.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
